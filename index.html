@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Oráculo do Corretor</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cinzel:wght@400;600&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C96A;
+    --gold-pale: #F5E6B8;
+    --deep: #0A0812;
+    --void: #06050F;
+    --indigo: #1A1535;
+    --purple: #2D1B69;
+    --rose: #8B3A6B;
+    --teal: #1A5C6B;
+    --card-bg: #110F22;
+    --glow: rgba(201,168,76,0.4);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--void);
+    min-height: 100vh;
+    font-family: 'EB Garamond', serif;
+    color: var(--gold-pale);
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* STAR FIELD */
+  .stars {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 40% 10%, rgba(255,255,255,0.9) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 55%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 25%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 85% 70%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 75%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 10%, rgba(255,255,255,0.9) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 85%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 35% 60%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 78% 45%, rgba(255,255,255,0.8) 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 50%, rgba(255,255,255,0.7) 0%, transparent 100%),
+      radial-gradient(1.5px 1.5px at 48% 32%, rgba(255,255,255,0.9) 0%, transparent 100%),
+      radial-gradient(1px 1px at 92% 88%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 92%, rgba(255,255,255,0.7) 0%, transparent 100%);
+  }
+
+  .nebula {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 30%, rgba(45,27,105,0.4) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 70%, rgba(139,58,107,0.25) 0%, transparent 60%),
+      radial-gradient(ellipse 70% 30% at 50% 80%, rgba(26,92,107,0.2) 0%, transparent 60%);
+  }
+
+  /* CONTAINER */
+  .container {
+    position: relative; z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    margin-bottom: 50px;
+    animation: fadeDown 1.2s ease both;
+  }
+
+  .moon-symbol {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 0 12px var(--glow));
+    animation: float 4s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  h1 {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(1.2rem, 4vw, 1.8rem);
+    color: var(--gold);
+    text-shadow: 0 0 30px var(--glow), 0 0 60px rgba(201,168,76,0.2);
+    letter-spacing: 0.05em;
+    line-height: 1.3;
+  }
+
+  .subtitle {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    color: rgba(201,168,76,0.6);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-top: 10px;
+  }
+
+  .divider {
+    width: 200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 16px auto;
+    opacity: 0.5;
+  }
+
+  /* INTRO */
+  .intro-text {
+    text-align: center;
+    font-size: 1rem;
+    line-height: 1.8;
+    color: rgba(245,230,184,0.75);
+    max-width: 480px;
+    margin-bottom: 40px;
+    font-style: italic;
+    animation: fadeUp 1.4s ease both 0.3s;
+  }
+
+  /* ENERGY SELECTOR */
+  .energy-section {
+    width: 100%;
+    margin-bottom: 40px;
+    animation: fadeUp 1.4s ease both 0.5s;
+  }
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-align: center;
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .energy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .energy-btn {
+    background: rgba(26,21,53,0.8);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 8px;
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-family: 'EB Garamond', serif;
+    color: rgba(245,230,184,0.7);
+    font-size: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .energy-btn .e-icon { font-size: 1.4rem; }
+  .energy-btn .e-name { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.1em; }
+
+  .energy-btn:hover, .energy-btn.active {
+    background: rgba(201,168,76,0.12);
+    border-color: var(--gold);
+    color: var(--gold-light);
+    box-shadow: 0 0 20px rgba(201,168,76,0.2), inset 0 0 20px rgba(201,168,76,0.05);
+    transform: translateY(-2px);
+  }
+
+  /* DRAW BUTTON */
+  .draw-section {
+    text-align: center;
+    margin-bottom: 50px;
+    animation: fadeUp 1.4s ease both 0.7s;
+  }
+
+  .draw-btn {
+    position: relative;
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.05));
+    border: 1px solid var(--gold);
+    border-radius: 50px;
+    padding: 18px 50px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.25em;
+    color: var(--gold-light);
+    cursor: pointer;
+    transition: all 0.4s ease;
+    text-transform: uppercase;
+    overflow: hidden;
+  }
+
+  .draw-btn::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.2), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .draw-btn:hover::before { opacity: 1; }
+  .draw-btn:hover {
+    box-shadow: 0 0 40px rgba(201,168,76,0.4), 0 0 80px rgba(201,168,76,0.1);
+    transform: translateY(-2px);
+  }
+
+  .draw-btn:active { transform: scale(0.97); }
+
+  /* CARDS AREA */
+  .cards-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+    perspective: 1000px;
+  }
+
+  .tarot-card {
+    width: 160px;
+    min-height: 260px;
+    border-radius: 12px;
+    background: var(--card-bg);
+    border: 1px solid rgba(201,168,76,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 14px;
+    text-align: center;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+    opacity: 0;
+    transform: rotateY(90deg) translateY(20px);
+    transition: opacity 0s, transform 0s;
+  }
+
+  .tarot-card.revealed {
+    animation: cardReveal 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @keyframes cardReveal {
+    from { opacity: 0; transform: rotateY(90deg) translateY(30px); }
+    to { opacity: 1; transform: rotateY(0deg) translateY(0); }
+  }
+
+  .tarot-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(201,168,76,0.05) 0%, transparent 50%, rgba(201,168,76,0.03) 100%);
+  }
+
+  .tarot-card::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 8px;
+    border: 1px solid rgba(201,168,76,0.1);
+    pointer-events: none;
+  }
+
+  .card-position {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.3em;
+    color: rgba(201,168,76,0.5);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .card-glyph {
+    font-size: 2.8rem;
+    margin-bottom: 10px;
+    filter: drop-shadow(0 0 8px var(--glow));
+  }
+
+  .card-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    color: var(--gold);
+    letter-spacing: 0.08em;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .card-keyword {
+    font-size: 0.75rem;
+    color: rgba(245,230,184,0.6);
+    font-style: italic;
+    line-height: 1.4;
+    font-size: 0.72rem;
+  }
+
+  .card-accent {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  /* READING AREA */
+  .reading-container {
+    width: 100%;
+    background: rgba(17,15,34,0.9);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 16px;
+    padding: 36px 32px;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 30px;
+  }
+
+  .reading-container::before {
+    content: '✦';
+    position: absolute;
+    top: -1px; left: 50%; transform: translateX(-50%);
+    color: var(--gold);
+    font-size: 0.8rem;
+    background: var(--card-bg);
+    padding: 0 12px;
+  }
+
+  .reading-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    color: rgba(201,168,76,0.6);
+    text-align: center;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+  }
+
+  .reading-text {
+    font-size: 1.05rem;
+    line-height: 2;
+    color: rgba(245,230,184,0.85);
+    font-style: italic;
+    text-align: center;
+  }
+
+  .reading-text strong {
+    color: var(--gold-light);
+    font-style: normal;
+    font-weight: 500;
+  }
+
+  /* ACTION ITEMS */
+  .actions-container {
+    width: 100%;
+    margin-bottom: 30px;
+  }
+
+  .actions-title {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.35em;
+    color: rgba(201,168,76,0.6);
+    text-transform: uppercase;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .action-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    background: rgba(17,15,34,0.7);
+    border-left: 2px solid var(--gold);
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 10px;
+    animation: slideIn 0.5s ease both;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .action-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 2px; }
+  .action-text { font-size: 0.9rem; line-height: 1.6; color: rgba(245,230,184,0.8); }
+  .action-text strong { color: var(--gold-light); font-style: italic; }
+
+  /* MANTRA */
+  .mantra-box {
+    width: 100%;
+    text-align: center;
+    padding: 28px 24px;
+    background: linear-gradient(135deg, rgba(45,27,105,0.3), rgba(139,58,107,0.2));
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 12px;
+    margin-bottom: 30px;
+  }
+
+  .mantra-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.55rem;
+    letter-spacing: 0.4em;
+    color: rgba(201,168,76,0.5);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .mantra-text {
+    font-family: 'Cinzel Decorative', cursive;
+    font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+    color: var(--gold-light);
+    line-height: 1.6;
+    text-shadow: 0 0 20px var(--glow);
+  }
+
+  /* RESET */
+  .reset-btn {
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 30px;
+    padding: 10px 30px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: rgba(201,168,76,0.5);
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s;
+  }
+  .reset-btn:hover { color: var(--gold); border-color: var(--gold); }
+
+  /* HIDDEN */
+  .hidden { display: none !important; }
+
+  /* LOADING */
+  .loading {
+    text-align: center;
+    padding: 40px;
+    display: none;
+  }
+
+  .loading.show { display: block; }
+
+  .crystal-ball {
+    font-size: 3rem;
+    animation: pulse 1s ease-in-out infinite;
+    display: block;
+    margin: 0 auto 16px;
+  }
+
+  @keyframes pulse {
+    0%,100% { transform: scale(1); opacity: 0.7; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+
+  .loading-text {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: rgba(201,168,76,0.6);
+    text-transform: uppercase;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .result-section {
+    width: 100%;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="stars"></div>
+<div class="nebula"></div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <span class="moon-symbol">🌙</span>
+    <h1>Oráculo do Corretor</h1>
+    <div class="divider"></div>
+    <p class="subtitle">Tarô · Autoconhecimento · Prosperidade</p>
+  </header>
+
+  <!-- INTRO -->
+  <p class="intro-text">
+    As cartas veem além dos números.<br>
+    Elas revelam o que os gráficos ocultam —<br>
+    <em>o padrão invisível que guia suas escolhas financeiras.</em>
+  </p>
+
+  <!-- SETUP SECTION -->
+  <div id="setupSection" style="width:100%">
+
+    <div class="energy-section">
+      <p class="section-label">✦ Qual energia descreve seu momento atual? ✦</p>
+      <div class="energy-grid">
+        <button class="energy-btn" onclick="selectEnergy(this,'construção')" data-energy="construção">
+          <span class="e-icon">🏗️</span>
+          <span class="e-name">Construção</span>
+          <span style="font-size:0.7rem;opacity:0.6">Começando do zero</span>
+        </button>
+        <button class="energy-btn" onclick="selectEnergy(this,'transformação')" data-energy="transformação">
+          <span class="e-icon">🔥</span>
+          <span class="e-name">Transformação</span>
+          <span style="font-size:0.7rem;opacity:0.6">Mudança de fase</span>
+        </button>
+        <button class="energy-btn" onclick="selectEnergy(this,'abundância')" data-energy="abundância">
+          <span class="e-icon">🌿</span>
+          <span class="e-name">Abundância</span>
+          <span style="font-size:0.7rem;opacity:0.6">Colhendo frutos</span>
+        </button>
+        <button class="energy-btn" onclick="selectEnergy(this,'medo')" data-energy="medo">
+          <span class="e-icon">🌊</span>
+          <span class="e-name">Incerteza</span>
+          <span style="font-size:0.7rem;opacity:0.6">Águas turvas</span>
+        </button>
+        <button class="energy-btn" onclick="selectEnergy(this,'ambição')" data-energy="ambição">
+          <span class="e-icon">⚡</span>
+          <span class="e-name">Ambição</span>
+          <span style="font-size:0.7rem;opacity:0.6">Sede de crescer</span>
+        </button>
+        <button class="energy-btn" onclick="selectEnergy(this,'pausa')" data-energy="pausa">
+          <span class="e-icon">🌑</span>
+          <span class="e-name">Pausa</span>
+          <span style="font-size:0.7rem;opacity:0.6">Reavaliando tudo</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="draw-section">
+      <button class="draw-btn" onclick="drawCards()">
+        ✦ &nbsp; Revelar as Cartas &nbsp; ✦
+      </button>
+      <p style="margin-top:14px;font-size:0.75rem;color:rgba(201,168,76,0.4);font-style:italic;">
+        Respire fundo. As cartas já te conhecem.
+      </p>
+    </div>
+
+  </div>
+
+  <!-- LOADING -->
+  <div class="loading" id="loading">
+    <span class="crystal-ball">🔮</span>
+    <p class="loading-text">O véu se abre...</p>
+  </div>
+
+  <!-- RESULT -->
+  <div id="resultSection" class="hidden" style="width:100%">
+
+    <div class="cards-row" id="cardsRow"></div>
+
+    <div class="result-section">
+
+      <div class="reading-container" id="readingContainer">
+        <p class="reading-title">✦ A Mensagem das Cartas ✦</p>
+        <p class="reading-text" id="readingText"></p>
+      </div>
+
+      <div class="actions-container" id="actionsContainer">
+        <p class="actions-title">✦ Ações Sagradas para Esta Semana ✦</p>
+        <div id="actionsList"></div>
+      </div>
+
+      <div class="mantra-box">
+        <p class="mantra-label">✦ Seu Mantra de Prosperidade ✦</p>
+        <p class="mantra-text" id="mantraText"></p>
+      </div>
+
+      <div style="text-align:center">
+        <button class="reset-btn" onclick="reset()">↺ &nbsp; Nova Consulta</button>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+const CARDS = {
+  construção: [
+    { pos: "Passado", glyph: "🌱", name: "O Semeador", keyword: "Raízes que alimentam o futuro", color: "#1A5C6B" },
+    { pos: "Presente", glyph: "🏛️", name: "O Arquiteto", keyword: "Fundações sólidas pedem paciência", color: "#C9A84C" },
+    { pos: "Futuro", glyph: "👑", name: "O Soberano", keyword: "O trono se ergue tijolo a tijolo", color: "#8B3A6B" }
+  ],
+  transformação: [
+    { pos: "Passado", glyph: "🦋", name: "A Crisálida", keyword: "O que foi precisa morrer para renascer", color: "#2D1B69" },
+    { pos: "Presente", glyph: "🔥", name: "A Fênix", keyword: "Você está no meio da chama", color: "#C9A84C" },
+    { pos: "Futuro", glyph: "🌅", name: "O Alvorecer", keyword: "A nova versão já foi concebida", color: "#1A5C6B" }
+  ],
+  abundância: [
+    { pos: "Passado", glyph: "🌾", name: "A Colheita", keyword: "Sementes plantadas em silêncio", color: "#1A5C6B" },
+    { pos: "Presente", glyph: "⚖️", name: "A Balança", keyword: "Equilibrar é a arte do próspero", color: "#C9A84C" },
+    { pos: "Futuro", glyph: "🏆", name: "O Tesouro", keyword: "O que cresce bem, permanece", color: "#8B3A6B" }
+  ],
+  medo: [
+    { pos: "Sombra", glyph: "🌊", name: "As Águas Turvas", keyword: "O que não nomeamos, nos governa", color: "#2D1B69" },
+    { pos: "Presente", glyph: "🧭", name: "O Navegador", keyword: "Toda tempestade tem um farol", color: "#C9A84C" },
+    { pos: "Luz", glyph: "⚓", name: "A Âncora", keyword: "Sua base é mais forte do que parece", color: "#1A5C6B" }
+  ],
+  ambição: [
+    { pos: "Impulso", glyph: "⚡", name: "O Raio", keyword: "Energia sem direção é desperdício", color: "#8B3A6B" },
+    { pos: "Presente", glyph: "🎯", name: "O Arqueiro", keyword: "Mire em um alvo por vez", color: "#C9A84C" },
+    { pos: "Destino", glyph: "🌟", name: "A Estrela Guia", keyword: "Grandes feitos exigem grandes raízes", color: "#2D1B69" }
+  ],
+  pausa: [
+    { pos: "O que foi", glyph: "🌑", name: "A Lua Nova", keyword: "Tudo que para, recarrega", color: "#2D1B69" },
+    { pos: "O que é", glyph: "🕯️", name: "O Ermitão", keyword: "A sabedoria nasce do silêncio", color: "#C9A84C" },
+    { pos: "O que vem", glyph: "🌕", name: "A Lua Cheia", keyword: "Após a pausa, o florescer", color: "#1A5C6B" }
+  ]
+};
+
+const READINGS = {
+  construção: {
+    text: `O Semeador lembra que sua jornada como corretor começa com raízes, não com frutos. O Arquiteto presente em você sabe disso instintivamente — <strong>você está construindo algo que nenhuma comissão isolada pode representar.</strong> O Soberano à frente não chegou de repente: ele foi forjado em cada "não", em cada contrato que não fechou, em cada real guardado antes de gastar.`,
+    actions: [
+      { icon: "🌱", text: `<strong>Abra a planilha esta semana.</strong> Registre o primeiro honorário como o que é: não dinheiro, mas prova de que você funciona.` },
+      { icon: "🛡️", text: `<strong>Destine 20% do primeiro honorário ao fundo de emergência</strong> antes de qualquer gasto. Isso é fundação, não sacrifício.` },
+      { icon: "📖", text: `<strong>Estude um aspecto do mercado imobiliário por dia.</strong> O corretor que aprende enquanto os outros dormem, vence enquanto eles acordam.` },
+    ],
+    mantra: "Planto hoje o que colherei com paciência e fé"
+  },
+  transformação: {
+    text: `A Fênix não tem medo do fogo — ela <em>é</em> o fogo. Você saiu do bitcoin, dos empregos antigos, das velhas versões de si. <strong>Isso não foi perda: foi transmutação.</strong> A Crisálida que você foi precisava se dissolver para que o Corretor emergisse. O Alvorecer não pede permissão — ele simplesmente acontece para quem atravessou a noite inteira.`,
+    actions: [
+      { icon: "🔥", text: `<strong>Escreva o que você abandonou nos últimos 2 anos</strong> — e ao lado, o que nasceu no lugar. A transformação fica mais clara quando é documentada.` },
+      { icon: "💼", text: `<strong>Defina sua especialidade como corretor</strong> — residencial, comercial, alto padrão? Quem tenta ser tudo, não é nada para ninguém.` },
+      { icon: "💰", text: `<strong>Crie uma regra inviolável para cada comissão:</strong> X% para emergência, X% para investimento, X% para você viver. Ritualize isso.` },
+    ],
+    mantra: "Sou a fênix: o que queima em mim, ilumina o meu caminho"
+  },
+  abundância: {
+    text: `A Colheita que você sente vem de sementes que nem lembra ter plantado. <strong>Seu interesse genuíno por investimentos, por aprender, por crescer</strong> — essas são as raízes que agora sustentam a Balança presente. O Tesouro à frente não é um acidente de sorte: é a soma de todas as escolhas conscientes que você está começando a fazer agora.`,
+    actions: [
+      { icon: "🌿", text: `<strong>Celebre cada aporte, por menor que seja.</strong> R$ 50 no Tesouro Selic não é pouco — é o início de um hábito milionário.` },
+      { icon: "⚖️", text: `<strong>Revise seus gastos esta semana</strong> e encontre um "vazamento" — algo que consome dinheiro sem trazer felicidade real. Corte com gratidão.` },
+      { icon: "🏆", text: `<strong>Defina uma meta de 12 meses em reais.</strong> Não vaga, não "quero crescer" — um número concreto. O universo responde à precisão.` },
+    ],
+    mantra: "Abundância é um músculo: quanto mais exercito, mais forte fica"
+  },
+  medo: {
+    text: `As Águas Turvas não significam que você está perdido — significam que você está <em>honesto</em> sobre onde está. O Navegador em você já superou muita tempestade sem perceber. <strong>A incerteza da renda variável é real, mas não é maior do que você.</strong> A Âncora que as cartas revelam? Ela já existe: é a consciência que te fez resgatar o bitcoin para construir uma base. Isso foi coragem, não fraqueza.`,
+    actions: [
+      { icon: "🧭", text: `<strong>Calcule quanto você precisa por mês para viver com dignidade.</strong> Esse número é seu farol. Trabalhe para ele, não contra o medo.` },
+      { icon: "⚓", text: `<strong>Monte seu fundo de emergência como prioridade máxima.</strong> Com 3 meses guardados, 70% das ansiedades financeiras somem.` },
+      { icon: "🌊", text: `<strong>Nomeie seu maior medo financeiro em uma frase.</strong> Escrito em papel, ele perde metade do poder que tem dentro da sua cabeça.` },
+    ],
+    mantra: "A tempestade não me define — a forma como navego, sim"
+  },
+  ambição: {
+    text: `O Raio que pulsa em você é real e poderoso — mas raios sem para-raios destroem casas. <strong>Sua ambição de crescer é combustível extraordinário</strong> — a questão é o motor. O Arqueiro presente sabe que a flecha mais veloz ainda precisa de direção. A Estrela Guia não está te pedindo para diminuir: está te pedindo para <em>aprofundar</em>. Corretor, investidor, estudioso — mas um de cada vez, com raízes.`,
+    actions: [
+      { icon: "⚡", text: `<strong>Escolha UM objetivo financeiro para os próximos 90 dias</strong> e abandone os outros temporariamente. Foco é a arma dos que vencem.` },
+      { icon: "🎯", text: `<strong>Estude o mercado onde você quer crescer</strong> — não superficialmente, mas a fundo. O corretor que conhece mais, negocia melhor.` },
+      { icon: "🌟", text: `<strong>Invista em você antes do mercado.</strong> Um curso, um livro, uma mentoria — o maior ativo que você possui é o que sabe.` },
+    ],
+    mantra: "Minha ambição tem raízes profundas e crescimento sólido"
+  },
+  pausa: {
+    text: `A Lua Nova não é ausência de luz — é o momento em que a luz se recolhe para brilhar com mais força. <strong>Seu momento de pausa e reavaliação não é fraqueza: é sabedoria anciã.</strong> O Ermitão sabe que os maiores insights chegam no silêncio, não no barulho. A Lua Cheia promete que após este recolhimento, você emergirá com uma clareza que jamais teria se tivesse continuado correndo.`,
+    actions: [
+      { icon: "🌑", text: `<strong>Faça um inventário do que te serve e do que não serve mais</strong> — em finanças, em relacionamentos, em hábitos. A pausa é o melhor momento para isso.` },
+      { icon: "🕯️", text: `<strong>Reserve 15 minutos por dia esta semana em silêncio</strong> — sem telas, sem barulho. As respostas que você busca já estão em você.` },
+      { icon: "🌕", text: `<strong>Quando a clareza chegar, aja rápido.</strong> A Lua Cheia não espera — e as melhores oportunidades no mercado imobiliário, também não.` },
+    ],
+    mantra: "No silêncio, escuto a voz que sabe exatamente o caminho"
+  }
+};
+
+let selectedEnergy = null;
+
+function selectEnergy(btn, energy) {
+  document.querySelectorAll('.energy-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedEnergy = energy;
+}
+
+function drawCards() {
+  if (!selectedEnergy) {
+    const btns = document.querySelectorAll('.energy-btn');
+    btns.forEach((b,i) => {
+      setTimeout(() => { b.style.transform = 'translateX(-4px)'; setTimeout(() => b.style.transform = '', 150); }, i * 60);
+    });
+    return;
+  }
+
+  document.getElementById('setupSection').classList.add('hidden');
+  document.getElementById('loading').classList.add('show');
+
+  setTimeout(() => {
+    document.getElementById('loading').classList.remove('show');
+    renderResult();
+  }, 2200);
+}
+
+function renderResult() {
+  const cards = CARDS[selectedEnergy];
+  const reading = READINGS[selectedEnergy];
+
+  // Cards
+  const row = document.getElementById('cardsRow');
+  row.innerHTML = '';
+  cards.forEach((card, i) => {
+    const el = document.createElement('div');
+    el.className = 'tarot-card';
+    el.innerHTML = `
+      <p class="card-position">${card.pos}</p>
+      <div class="card-glyph">${card.glyph}</div>
+      <p class="card-name">${card.name}</p>
+      <p class="card-keyword">${card.keyword}</p>
+      <div class="card-accent" style="background: linear-gradient(90deg, transparent, ${card.color}, transparent)"></div>
+    `;
+    row.appendChild(el);
+    setTimeout(() => el.classList.add('revealed'), i * 300 + 100);
+  });
+
+  // Reading
+  document.getElementById('readingText').innerHTML = reading.text;
+
+  // Actions
+  const list = document.getElementById('actionsList');
+  list.innerHTML = '';
+  reading.actions.forEach((a, i) => {
+    const el = document.createElement('div');
+    el.className = 'action-item';
+    el.style.animationDelay = `${i * 0.15 + 0.3}s`;
+    el.innerHTML = `<span class="action-icon">${a.icon}</span><p class="action-text">${a.text}</p>`;
+    list.appendChild(el);
+  });
+
+  // Mantra
+  document.getElementById('mantraText').textContent = `"${reading.mantra}"`;
+
+  document.getElementById('resultSection').classList.remove('hidden');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function reset() {
+  selectedEnergy = null;
+  document.querySelectorAll('.energy-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('resultSection').classList.add('hidden');
+  document.getElementById('setupSection').classList.remove('hidden');
+  document.getElementById('cardsRow').innerHTML = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
